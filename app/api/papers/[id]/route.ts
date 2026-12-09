@@ -68,10 +68,15 @@ export async function PATCH(req: Request, ctx: Ctx) {
   }
 }
 
-export async function DELETE(_req: Request, ctx: Ctx) {
+export async function DELETE(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const pid = Number(id);
   if (!Number.isInteger(pid)) return NextResponse.json({ ok: false, error: '잘못된 id' }, { status: 400 });
+  const email = (req.headers.get('x-paperagent-user-email') || '').toLowerCase();
+  const admins = (process.env.ADMIN_EMAILS || '').split(',').map((v) => v.trim().toLowerCase()).filter(Boolean);
+  if (!email || !admins.includes(email)) {
+    return NextResponse.json({ ok: false, error: '논문 삭제는 관리자만 할 수 있습니다.' }, { status: 403 });
+  }
   try {
     const r = await getPool().query(`DELETE FROM public.papers WHERE id = $1`, [pid]);
     return NextResponse.json({ ok: true, deleted: r.rowCount });
