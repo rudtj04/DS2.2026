@@ -30,7 +30,7 @@ Supabase Dashboard → Authentication → URL Configuration에서 다음을 설�
 - 이메일 인증을 켜 두는 것을 권장합니다. 인증 메일의 링크는 `/login`으로 돌아옵니다.
 
 ## Railway 배포
-1. 이 폴더 전체를 비공개 GitHub 저장소에 push합니다.
+1. 이 폴더 전체를 GitHub 저장소에 push합니다. Public 저장소를 사용해도 되지만, 실제 DB 비밀번호와 API 키는 절대 커밋하지 말고 Railway Variables에만 등록하세요.
 2. Railway에서 해당 저장소로 새 프로젝트/서비스를 생성합니다. 저장소의 `Dockerfile`을 사용합니다.
 3. Railway Variables에 `.env.local`과 동일한 환경변수를 등록합니다. 실제 비밀번호와 키는 GitHub에 올리지 않습니다.
 4. `N8N_WEBHOOK_URL`을 Railway에서 접근 가능한 n8n HTTPS Production URL로 변경합니다. `localhost`는 사용할 수 없습니다.
