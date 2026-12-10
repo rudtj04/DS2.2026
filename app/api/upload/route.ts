@@ -7,6 +7,14 @@ const DEFAULT_URL = 'http://localhost:5678/webhook/paperagent-upload';
 
 export async function POST(req: Request) {
   const url = process.env.N8N_WEBHOOK_URL || DEFAULT_URL;
+  const webhookSecret = process.env.N8N_WEBHOOK_SECRET;
+
+  if (!webhookSecret) {
+    return NextResponse.json(
+      { ok: false, error: 'N8N_WEBHOOK_SECRET 환경변수가 설정되지 않았습니다.' },
+      { status: 500 },
+    );
+  }
 
   let file: File | null = null;
   try {
@@ -21,13 +29,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'ZIP 파일만 올릴 수 있습니다' }, { status: 400 });
   }
 
-  // n8n 워크플로우의 Compression 노드가 binary 속성 이름 "paper"를 읽는다
+  // n8n Webhook Header Auth credential must use this exact header name.
   const out = new FormData();
   out.append('paper', file, file.name);
 
   try {
     const res = await fetch(url, {
       method: 'POST',
+      headers: { 'x-paperagent-secret': webhookSecret },
       body: out,
       signal: AbortSignal.timeout(120_000),
     });
@@ -36,7 +45,9 @@ export async function POST(req: Request) {
       const hint =
         res.status === 404
           ? 'n8n 워크플로우가 Active(활성)인지, Webhook 주소가 맞는지 확인하세요.'
-          : '';
+          : res.status === 401 || res.status === 403
+            ? 'n8n Webhook 인증 키가 일치하는지 확인하세요.'
+            : '';
       return NextResponse.json(
         { ok: false, error: `n8n 응답 오류 (${res.status}) ${hint}`.trim(), detail: text.slice(0, 300) },
         { status: 502 },
