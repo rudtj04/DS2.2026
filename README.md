@@ -1,51 +1,84 @@
-# PaperAgent 공개 서비스
+# PaperAgent — AI 에이전트 기반 논문 평가·분류 자동화 시스템
 
-기존 PaperAgent 화면과 기능을 유지하면서 Supabase Auth 로그인/회원가입을 추가한 Next.js 서비스입니다.
+교수 채용·재임용 심사에서 지원자별 논문 PDF를 검토하는 작업을 자동화하는 시스템이다.
+논문 PDF(ZIP)를 올리면 서지정보와 저자 역할을 추출·검증해 DB에 쌓고, 웹에서 검색·비교·수정하고, 교수님 양식의 엑셀로 내려받는다.
 
-## 서비스 동작
-- 누구나 이메일과 비밀번호로 회원가입할 수 있습니다.
-- 로그인한 사용자만 업로드, 전체 DB, 검수 화면과 API를 이용할 수 있습니다.
-- 모든 로그인 사용자는 동일한 `public.papers` PostgreSQL 테이블을 공유합니다.
-- ZIP 업로드는 n8n Production Webhook으로 전달하며 binary 필드명은 `paper`를 사용합니다.
-- PDF 원본 저장 기능은 포함하지 않습니다.
-- 논문 수정/검수 완료는 로그인 사용자에게 허용됩니다. 영구 삭제는 `ADMIN_EMAILS`에 지정된 관리자만 가능합니다.
+- 팀: 2조 (한미송, 남경서, 박하늘) — 캡스톤디자인2
+- AI 결과는 최종 심사 결과가 아니다. 불확실한 값은 `검토 필요`로 표시하고 사람이 확인한다.
+- 점수 산정은 평가 기준이 확정되지 않아 의도적으로 제외했다.
 
-## 로컬 실행
-1. Node.js 20 이상을 설치합니다.
-2. 프로젝트 루트에서 `.\setup-env.ps1`을 실행합니다. `.env.local`이 없으면 생성하고, 기존 파일이 있으면 누락된 환경변수만 추가한 뒤 메모장을 엽니다. 기존 DB 비밀번호와 n8n 주소는 덮어쓰지 않습니다.
-3. `.env.local`에서 다음 값을 채웁니다.
-   - `DATABASE_URL`: Supabase PostgreSQL 연결 문자열. 실제 DB 비밀번호를 입력합니다. 비밀번호에 `@`, `#`, `/`, `:` 등 특수문자가 있으면 URL 인코딩해야 합니다.
-   - `N8N_WEBHOOK_URL`: n8n의 Production Webhook URL. 로컬 테스트에서는 `http://localhost:5678/webhook/paperagent-upload`를 사용합니다.
-   - `NEXT_PUBLIC_SUPABASE_URL`: Supabase Project URL.
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase anon public key 또는 publishable key. `service_role`/secret key를 넣지 않습니다.
-   - `ADMIN_EMAILS`: 논문 영구 삭제를 허용할 관리자 이메일.
-4. `npm.cmd install`
-5. `npm.cmd run dev`
-6. `http://localhost:3000`에 접속해 회원가입합니다.
+## 전체 흐름
 
-## Supabase Auth 설정
-Supabase Dashboard → Authentication → URL Configuration에서 다음을 설정합니다.
-- Site URL: 로컬 테스트는 `http://localhost:3000`, 외부 배포 후에는 실제 HTTPS 도메인.
-- Redirect URLs: `http://localhost:3000/login` 및 외부 배포 도메인의 `/login` 주소.
-- 이메일 인증을 켜 두는 것을 권장합니다. 인증 메일의 링크는 `/login`으로 돌아옵니다.
+```
+웹(Next.js) ── ZIP 업로드 ──> n8n Webhook ──> PDF 분리/텍스트 추출
+   ▲                                              │
+   │                                    LLM 추출 → 코드 후처리 → 역할 분석 → 검증
+   │                                              │
+   │                                         Crossref 보완
+   │                                              ▼
+   └── 검색·비교·수정·엑셀 ◀──────── Supabase(PostgreSQL) `papers`
+```
 
-## 외부 배포
-이 프로젝트는 Next.js 애플리케이션입니다. 배포 플랫폼에서 GitHub 저장소를 연결하고 Node.js 20 이상 환경을 사용합니다.
-- Build command: `npm run build`
-- Start command: `npm run start`
-- 환경변수: `.env.example`에 기재된 값을 배포 플랫폼의 환경변수 설정에 등록합니다.
-- `N8N_WEBHOOK_URL`: 배포된 웹사이트 서버에서 접근 가능한 n8n HTTPS Production Webhook URL을 입력합니다. `localhost` 주소는 외부 서버에서 사용할 수 없습니다.
-- 배포 후 실제 HTTPS 도메인을 Supabase Auth의 Site URL과 Redirect URLs에 추가합니다.
-- 회원가입, 로그인, ZIP 업로드, 전체 DB 조회, 검수 저장, 엑셀 추출을 각각 테스트합니다.
+자세한 구조: [docs/01-architecture.md](docs/01-architecture.md)
 
-## 보안 주의
-- `DATABASE_URL`은 서버 전용이며 브라우저에 노출하지 않습니다.
-- Supabase `service_role` 키는 사용하지 않습니다. Auth 공개 키만 사용합니다.
-- `.env.local`은 `.gitignore` 및 `.dockerignore` 대상입니다.
-- 공용 DB이므로 로그인한 사용자는 같은 논문 데이터를 봅니다. 삭제는 관리자 이메일만 허용합니다.
-- 공개 가입을 켜면 누구나 계정을 만들 수 있습니다. 실제 운영 전 Supabase Auth의 이메일 인증, CAPTCHA/가입 제한, 백업 및 DB 용량을 확인하세요.
+## 폴더 구조
 
-## 화면 레이아웃 수정
-- 업로드/전체 DB/검수 화면은 `app/(workspace)/` 경로만 사용합니다.
-- 루트 `app/page.tsx`, `app/db/page.tsx`, `app/review/page.tsx` 중복 파일을 제거해 WorkspaceLayout의 사이드바가 실제 화면에 적용되도록 정리했습니다.
-- 900px 이하 화면에서는 사이드바가 상단 메뉴로 전환됩니다.
+| 경로 | 내용 |
+|---|---|
+| `web/` | Next.js 웹 (업로드 / 전체 DB / 검수 필요) |
+| `n8n/` | n8n 워크플로우 JSON (`paperagent_workflow_02_A3_1208.json`) |
+| `docs/` | 설계도, 데이터 스키마·이용 조건, 테스트 로그, AI·외부 코드 활용 내역 |
+| `tools/` | 정확도 측정 스크립트 |
+| `screens/` | 실행 화면 캡처 |
+
+## 실행 방법
+
+사전 준비: Docker, Node 20 이상, n8n(Docker), PostgreSQL(Supabase 등)
+
+1. n8n에서 `n8n/paperagent_workflow_02_A3_1208.json`을 import하고, 크레덴셜(LLM API, Postgres)을 본인 값으로 연결한 뒤 **Publish** 한다.
+2. DB에 `papers` 테이블을 만든다. 컬럼은 [docs/02-data-schema-and-terms.md](docs/02-data-schema-and-terms.md) 참고.
+3. 웹 실행
+   ```bash
+   cd web
+   cp .env.example .env.local   # DATABASE_URL, N8N_WEBHOOK_URL 채우기
+   npm install
+   npm run dev                   # http://localhost:3000
+   ```
+
+API 키와 DB 비밀번호는 코드에 넣지 않고 n8n Credentials와 `.env.local`에만 둔다. `.env.local`은 저장소에 올리지 않는다.
+
+## 웹 기능
+
+- 업로드: 지원자별 ZIP 업로드, 처리 중 경과 시간 표시, 완료 시 추가된 논문 수 표시
+- 전체 DB: 누적 요약, 지원자별 요약표, 키워드·저자·논문명 검색, 지원자·연도 필터, 논문 상세(역할 근거 원문)
+- 지원자 비교: 논문 수·발행 기간·역할별 논문 수(차트)·키워드·논문 목록 나란히 비교
+- 검수 필요: 검토 사유별 정리, 값 수정 후 저장(수정 이력은 `manual_fields`), 삭제
+- 엑셀 출력: 선택 지원자 / 선택 논문 / 검색 결과 (11개 평가 열 + 지원자)
+
+## 실행 화면
+
+`screens/` 폴더 참고.
+
+| 화면 | 파일 |
+|---|---|
+| 업로드 | `screens/01-upload.png` |
+| 전체 DB | `screens/02-db.png` |
+| 키워드 검색 | `screens/03-search.png` |
+| 지원자 비교 | `screens/04-compare.png` |
+| 검수 필요 | `screens/05-review.png` |
+
+## 성능 (측정 범위 내)
+
+개발에 쓰지 않은 시험셋 20편, 176칸 기준 엄격 96.6% / 관대 98.3%. 표본이 작고 표시 없는 오답이 176칸 중 2칸 있었다.
+측정 조건과 한계는 [docs/03-test-log.md](docs/03-test-log.md)에 있다.
+
+## 한계
+
+- 저자 역할은 저자 순서에 기반한 임시 규칙이며 교수님 기준이 확정되면 다시 맞춰야 한다.
+- 스캔본 PDF는 OCR 단계가 없어 글자층이 없으면 자동 처리되지 않는다.
+- 로그인이 없다. 외부 공개 배포하지 않는다.
+- 검색은 키워드가 정확히 일치해야 한다(동의어 처리 없음).
+
+## 이용 조건
+
+[docs/02-data-schema-and-terms.md](docs/02-data-schema-and-terms.md)의 "이용 조건" 참고. 심사 자료는 이 저장소에 포함하지 않는다.

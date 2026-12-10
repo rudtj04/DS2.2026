@@ -1,0 +1,1118 @@
+{
+  "name": "02_A3_1208",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "paper",
+        "options": {
+          "joinPages": false
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        256
+      ],
+      "id": "8e0dd16b-40fe-404d-a26f-7b28c06fe1ce",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=다음은 학술 논문 첫 부분의 텍스트다. 이 텍스트에 실제로 적힌 정보만 사용해서 아래 JSON 형식으로만 답해라. 설명이나 코드블록 표시는 쓰지 마라.\n텍스트에 없는 항목은 값을 \"확인 불가\"로 적어라. 추측하거나 만들어내지 마라.\n\n{\n  \"title\": \"논문 제목(원문 언어 그대로)\",\n  \"title_en\": \"영문 제목(제목이 한국어이고 영문 제목이 함께 있을 때만)\",\n  \"authors\": [\"저자1\", \"저자2\"],\n  \"author_count\": 숫자,\n  \"journal\": \"학술지명\",\n  \"volume_issue\": \"권·호\",\n  \"pages\": \"시작쪽-끝쪽\",\n  \"pub_date\": \"게재일(원문 표기 그대로)\",\n  \"doi\": \"DOI\",\n  \"issn\": \"ISSN\",\n  \"author_keywords\": [\"저자 키워드1\", \"저자 키워드2\"],\n  \"topic_keywords\": [\"핵심어1\", \"핵심어2\", \"핵심어3\"],\n  \"topic_keywords_ko\": [\"한국어 핵심어1\", \"한국어 핵심어2\", \"한국어 핵심어3\"],\n  \"main_topic\": \"주요 주제 한 문장(논문 제목과 같은 언어)\"\n}\n\n규칙:\n- volume_issue는 \"권(호)\" 형식으로 적어라. 호수도 텍스트에 있으면 반드시 포함해라. (예: 19(2))\n- pub_date는 연도만 쓰지 말고 원문에 적힌 날짜 전체(학회 개최일 범위 포함)를 그대로 쓴다. 원문에 연도만 있을 때만 연도만 쓴다.\n- pages에 쪽수 범위가 없고 논문 번호만 있으면 그 번호를 적어라. (예: e0123456)\n- 첫 페이지의 \"Citation:\", \"Vol. 00, No. 0, pp.00-00\" 같은 인용 줄이나 각주에 권호·페이지·DOI가 모여 있는 경우가 많으니 먼저 확인해라.\n- authors에는 이름만 적어라. 숫자, *, †, ‡ 같은 기호와 소속은 제외해라.\n- journal은 원문에 학술지 전체 이름이 있으면 약어(예: Appl. Sci.) 대신 전체 이름(예: Applied Sciences)을 쓴다. 전체 이름이 원문에 없으면 원문에 적힌 그대로 쓴다.\n- author_count는 authors 배열의 길이와 같아야 한다.\n- 게재일과 투고일·게재확정일·arXiv 제출일은 구분해라. 게재일이 분명하지 않으면 원문에 적힌 연도나 발행 표기만 적어라.\n- journal에는 원문에 적힌 학술지·논문집 이름을 그대로 쓴다. 원문에 없는 'Proceedings of' 같은 문구를 덧붙이거나 괄호 안 표기를 잘라내지 마라. 학회 논문이면 첫 줄이나 머리글에 적힌 논문집·학회 이름을 그대로 쓴다.\n- [1페이지 맨 아래 부분]이 주어지면 거기에 저널명·권호·쪽수가 있는지 먼저 확인해라. 예: \"Comput Mater Contin. 2025;82(2)\"처럼 저널 약칭, 연도, 권(호)가 한 줄에 있는 경우가 많다.\n- author_keywords는 논문에 \"Keywords\", \"Key words\", \"키워드\", \"주제어\", \"핵심어\" 등으로 명시된 키워드를 원문 그대로 배열로 복사한다. 한국어와 영어 키워드가 함께 있으면 논문 본문 언어(제목 언어)의 키워드를 쓴다. 명시된 키워드가 없으면 [\"확인 불가\"]로 쓴다. 직접 만들지 마라.\n- topic_keywords는 제목과 초록을 근거로 핵심 주제어를 3~5개 뽑는다. 논문 제목과 같은 언어로 쓴다(한국어 논문이면 한국어, 영어 논문이면 영어). 제목과 초록에 실제로 쓰인 용어만 사용하고 새로운 개념을 만들지 마라. 근거가 되는 제목·초록이 없으면 [\"확인 불가\"]로 쓴다.\n- main_topic은 초록(없으면 제목)에 근거한 주요 주제 한 문장이다. 반드시 논문 제목과 같은 언어로 쓴다. 제목이 영어면 영어 문장, 한국어면 한국어 문장이다. 이 지시문이 한국어여도 영어 논문에는 영어로 쓴다. 근거가 없으면 \"확인 불가\"로 쓴다.\n- topic_keywords_ko는 topic_keywords와 같은 의미의 핵심어를 한국어로 쓴 것이다. 개수와 순서를 topic_keywords와 같게 한다. 영어 논문이면 통용되는 한국어 용어로 번역하고, 고유명사·모델명·약어(예: CharacterGPT, LLM)는 원문 그대로 둔다. 한국어 논문이면 topic_keywords와 똑같이 쓴다. topic_keywords가 \"확인 불가\"이면 [\"확인 불가\"]로 쓴다.\n- 용어를 통일한다. 단, 논문에 해당 용어가 실제로 있을 때만 바꾸고 다른 용어를 대신 넣지 마라. topic_keywords에서 \"LLM\", \"LLMs\", \"large language model(s)\"는 \"large language models\"로 쓴다. topic_keywords_ko에서 \"거대 언어 모델\", \"거대언어모델\", \"대형 언어 모델\", \"LLM\"을 \"대규모 언어 모델\"로 쓴다. topic_keywords_ko의 각 항목은 topic_keywords의 같은 순서 항목을 그대로 번역한 것이어야 하며, 다른 의미로 바꾸면 안 된다. (예: \"small reasoning models\"는 \"소형 추론 모델\"이다.)\n- title_en은 제목이 한국어이고 같은 첫 페이지에 영문 제목이 함께 적혀 있을 때만 쓴다. 영문 제목을 원문 그대로 복사하고, 줄이 나뉘어 있으면 공백으로 이어 붙이며, 끝의 *, †, ‡ 같은 기호는 제외한다. 제목이 영어이거나 영문 제목이 없으면 \"확인 불가\"로 쓴다. 직접 번역하거나 만들어내지 마라.\n\n[논문 텍스트]\n{{ (Array.isArray($json.text) ? $json.text.join('\\n') : $json.text).slice(0, 4000) }}{{ (() => { const p1 = Array.isArray($json.text) ? String($json.text[0] ?? '') : String($json.text ?? ''); return p1.length > 4000 ? '\\n\\n[1페이지 맨 아래 부분]\\n' + p1.slice(Math.max(4000, p1.length - 800)) : ''; })() }}",
+        "batching": {
+          "batchSize": 2,
+          "delayBetweenBatches": 3000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        976,
+        112
+      ],
+      "id": "fe8b7450-fa9f-4a54-95ce-164b0e3790d1",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini-3.1-flash-lite"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        304
+      ],
+      "id": "66bd3488-0949-4443-a228-1d7438ba0d2b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const NA = '확인 불가';\nconst raw = String($input.item.json.text ?? $input.item.json.output ?? '');\nconst t = $('Extract from File').itemMatching($itemIndex).json.text;\nconst src = Array.isArray(t) ? t.join('\\n') : String(t ?? '');\nconst page1 = Array.isArray(t) ? String(t[0] ?? '') : src.slice(0, 5000);\nconst srcNS = src.replace(/\\s/g, '');\nconst sp = $('split_pdfs').itemMatching($itemIndex).json;\nconst fileName = sp.source_file || NA;\nconst applicant = sp.applicant_name || '(미지정)';\n\nconst notes = [];\nlet p = {};\ntry {\n  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');\n  p = JSON.parse(raw.slice(s, e + 1));\n} catch (err) {\n  notes.push('LLM 응답 JSON 파싱 실패');\n}\n\nconst val = (v) => (v === undefined || v === null || String(v).trim() === '') ? NA : String(v).trim();\n\nlet authors = Array.isArray(p.authors) ? p.authors : [];\nauthors = authors\n  .map(a => String(a).replace(/[0-9*†‡∗,]/g, '').replace(/\\s+/g, ' ').trim())\n  .filter(a => a.length > 0);\nconst author_count = authors.length;\nif (p.author_count !== undefined && Number(p.author_count) !== author_count) {\n  notes.push(`LLM 저자수(${p.author_count})와 목록 길이(${author_count}) 불일치`);\n}\n\nlet title = val(p.title);\nlet journal = val(p.journal);\nlet volume_issue = val(p.volume_issue);\nlet pages = val(p.pages);\nlet pub_date = val(p.pub_date);\nlet doi = val(p.doi);\nif (doi !== NA) doi = doi.replace(/^\\s*(?:doi\\s*:?\\s*)?(?:https?:\\/\\/(?:dx\\.)?doi\\.org\\/)?/i, '').trim() || NA; // 'https://doi.org/10.x' → '10.x'\nlet issn = val(p.issn);\n\nif (pages !== NA) pages = pages.replace(/\\s*[-–—]\\s*/g, '-');\nif (pub_date !== NA) pub_date = pub_date.replace(/\\s*[-–—]\\s*/g, '-').replace(/[.\\s]+$/g, '');\nif (volume_issue !== NA) {\n  const mv = volume_issue.match(/^(?:vol(?:ume)?\\.?\\s*)?(\\d+)(?:\\s*\\(\\s*(?:no\\.?\\s*)?(\\d+)\\s*\\))?$/i);\n  if (mv) volume_issue = mv[2] ? `${mv[1]}(${mv[2]})` : mv[1];\n}\nconst m = src.slice(0, 5000).match(/(\\d+)\\s*\\((\\d+)\\)\\s*:\\s*(e\\d{5,})/);\nif (m) {\n  const fixedVI = `${m[1]}(${m[2]})`;\n  if (volume_issue !== fixedVI || pages !== m[3]) notes.push('권호·페이지를 인용 줄 기준으로 코드 보정');\n  volume_issue = fixedVI;\n  pages = m[3];\n}\n\nif (title !== NA && !srcNS.includes(title.replace(/\\s/g, ''))) notes.push('제목이 원문과 정확히 일치하지 않음');\nif (doi !== NA) {\n  if (!/^10\\.\\d{4,9}\\/\\S+$/.test(doi)) notes.push('DOI 형식 이상');\n  if (!srcNS.includes(doi.replace(/\\s/g, ''))) notes.push('DOI가 원문에서 확인되지 않음');\n}\nif (issn !== NA && !srcNS.includes(issn.replace(/\\s/g, ''))) notes.push('ISSN이 원문에서 확인되지 않음');\nfor (const a of authors) {\n  if (!srcNS.includes(a.replace(/\\s/g, ''))) notes.push(`저자 \"${a}\"가 원문에서 확인되지 않음`);\n}\nif (journal === NA && /Proceedings of|Conference on|Journal of|Transactions on/i.test(src.slice(0, 2500))) {\n     notes.push('학술지/학회명을 찾지 못했으나 원문에 후보 문구가 있음');\n   }\nif (title === NA) notes.push('제목 추출 실패');\n\n// --- 키워드 (저자 키워드는 원문 근거 확인, 주제어는 LLM 생성) ---\nconst toList = (v) => {\n  if (Array.isArray(v)) return v.map(x => String(x).trim()).filter(Boolean);\n  if (typeof v === 'string') return v.split(/[,;·、，；]/).map(x => x.trim()).filter(Boolean);\n  return [];\n};\nconst srcLC = src.toLowerCase().replace(/\\s/g, '');\nconst akwAll = toList(p.author_keywords).filter(x => x !== NA);\nconst akwOk = [], akwBad = [];\nfor (const k of akwAll) (srcLC.includes(k.toLowerCase().replace(/\\s/g, '')) ? akwOk : akwBad).push(k);\nif (akwBad.length) notes.push('저자 키워드가 원문에서 확인되지 않아 제외함: ' + akwBad.join(', '));\nconst author_keywords = akwOk.length ? akwOk.join(', ') : NA;\nconst tkw = [...new Set(toList(p.topic_keywords).filter(x => x !== NA))].slice(0, 5);\nconst topic_keywords = tkw.length ? tkw.join(', ') : NA;\nconst tkwKo = [...new Set(toList(p.topic_keywords_ko).filter(x => x !== NA))].slice(0, 5);\nconst topic_keywords_ko = tkwKo.length ? tkwKo.join(', ') : NA;\nconst main_topic = val(p.main_topic).slice(0, 300);\n// 영문 제목: 원문에 실제로 있는 것만 사용 (줄바꿈·기호 차이는 무시하고 대조)\nconst flatLC = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');\nlet title_en = val(p.title_en).replace(/[\\s*†‡∗]+$/, '').trim();\nif (title_en !== NA) {\n  const latin = (title_en.match(/[A-Za-z]/g) || []).length / Math.max(title_en.replace(/\\s/g, '').length, 1);\n  if (title_en.length < 15 || latin < 0.6 || !flatLC(src).includes(flatLC(title_en)) || flatLC(title_en) === flatLC(title)) title_en = NA;\n}\nconst hangulRatio = (s) => (String(s).match(/[가-힣]/g) || []).length / Math.max(String(s).replace(/\\s/g, '').length, 1);\nif (title !== NA) {\n  const tKo = hangulRatio(title) > 0.3;\n  if (main_topic !== NA && (hangulRatio(main_topic) > 0.3) !== tKo) notes.push('주제 요약 언어가 논문 제목 언어와 다름');\n  if (topic_keywords !== NA && (hangulRatio(topic_keywords) > 0.3) !== tKo) notes.push('주제어 언어가 논문 제목 언어와 다름');\n}\n\nreturn {\n  json: {\n    applicant_name: applicant,\n    title,\n    authors: authors.length ? authors.join(', ') : NA,\n    author_count,\n    journal, volume_issue, pages, pub_date, doi, issn,\n    title_en,\n    author_keywords, topic_keywords, topic_keywords_ko, main_topic,\n    source_file: fileName,\n    needs_review: notes.length > 0,\n    review_note: notes.length ? notes.join(' / ') : null,\n    raw_llm_json: raw,\n    _page1: page1.length > 5000 ? page1.slice(0, 4200) + '\\n[...중략...]\\n' + page1.slice(-800) : page1\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -128
+      ],
+      "id": "701282e8-66f1-4b46-82e8-758df37cc68e",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "paper"
+      },
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -32
+      ],
+      "id": "11ad08c0-f8e8-4eb8-a53d-113b93e2ae34",
+      "name": "Compression"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fix = (s) => {\n  s = String(s);\n  // UTF-8 바이트가 latin1로 잘못 읽힌 경우(깨진 한글)만 복구\n  if (/[\\u0080-ÿ]/.test(s) && /^[\\u0000-ÿ]*$/.test(s)) {\n    try {\n      const t = Buffer.from(s, 'latin1').toString('utf8');\n      if (!t.includes('�')) s = t;\n    } catch (e) {}\n  }\n  return s.normalize('NFC');\n};\n\n// 지원자별 ZIP을 푼 결과에서 PDF만 꺼낸다. 지원자 이름은 split_zips에서 온 값을 쓴다.\nconst applicants = $('split_zips').all().map(x => x.json.applicant_name);\nconst out = [];\n$input.all().forEach((item, idx) => {\n  const applicant = item.json.applicant_name || applicants[idx] || '(미지정)';\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    const name = String(bin.fileName || key);\n    const base = name.split('/').pop();\n    if (name.includes('__MACOSX') || base.startsWith('._')) continue;\n    if (!/\\.pdf$/i.test(base)) continue;\n    out.push({ json: { applicant_name: applicant, source_file: fix(base) }, binary: { paper: bin } });\n  }\n});\nif (out.length === 0) throw new Error('지원자 ZIP 안에서 PDF를 찾지 못했어요');\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        432
+      ],
+      "id": "6b5eef93-1b6e-4cfc-87a8-37eb02139a7e",
+      "name": "split_pdfs"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=다음은 논문 1페이지 텍스트다. 공동기여 표시와 저자 줄을 확인한다.\n반드시 아래 JSON 한 개만 출력해. 설명과 코드블록은 쓰지 마.\n{\"equal_contribution\": true 또는 false, \"equal_authors\": [\"공동기여로 표시된 저자 이름\", ...], \"equal_note\": \"공동기여 문구를 원문 그대로 복사\", \"author_line\": \"저자 이름이 나열된 부분을 원문 그대로 복사\"}\n\n규칙:\n- equal_note는 'Equal contribution', 'These authors contributed equally', '공동 제1저자' 같은 문구가 원문에 있을 때만 쓴다. 한 글자도 바꾸지 말고 그대로 복사한다.\n- author_line도 요약, 번역, 수정 없이 원문 그대로 복사한다. 최대 100자.\n- 공동기여 표시가 없으면 equal_contribution은 false, equal_authors는 [], equal_note는 \"\"로 한다.\n- 원문에 없는 내용은 만들지 않는다.\n\n[저자 목록]\n{{ $json.authors }}\n\n[1페이지 텍스트]\n{{ $json._page1 }}",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {
+          "batchSize": 2,
+          "delayBetweenBatches": 3000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1376,
+        -48
+      ],
+      "id": "fe751b76-4c75-4f8d-86cc-d1eeb90df161",
+      "name": "role_chain",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const NA = '확인 불가';\nconst { _page1, ...base } = $('doi_issn_check').itemMatching($itemIndex).json;\nconst raw = String($input.item.json.text ?? $input.item.json.output ?? '');\n\nlet r = {};\ntry {\n  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');\n  r = JSON.parse(raw.slice(s, e + 1));\n} catch (err) {}\n\nconst pagesRaw = $('Extract from File').itemMatching($itemIndex).json.text;\nconst pages = Array.isArray(pagesRaw) ? pagesRaw.map(String) : [String(pagesRaw ?? '')];\n\nconst norm = (s) => String(s).toLowerCase().replace(/[^a-z가-힣]/g, '');\nconst flat = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');\nconst find = (q, minLen) => {\n  const qn = flat(q);\n  if (qn.length < minLen) return null;\n  for (let i = 0; i < pages.length; i++) {\n    const pn = flat(pages[i]);\n    const k = pn.indexOf(qn);\n    if (k >= 0) return { page: i + 1, ratio: k / Math.max(pn.length, 1) };\n  }\n  return null;\n};\n\nconst cand = new Set();\nfor (const n of String(base.applicant_name).split('_').map(x => x.trim()).filter(Boolean)) {\n  cand.add(norm(n));\n  const w = n.split(/\\s+/);\n  if (w.length === 2) cand.add(norm(w[1] + w[0]));\n}\n\nconst authors = base.authors === NA ? [] : String(base.authors).split(', ');\nconst hits = [];\nauthors.forEach((a, i) => { if (cand.has(norm(a))) hits.push(i); });\n\nconst notes = [];\nconst info = [];\nlet role = NA, quote = null, evPage = null, evPos = null;\n\nif (hits.length === 0) {\n  notes.push('저자 목록에서 지원자 이름을 찾지 못함');\n} else if (hits.length > 1) {\n  notes.push('지원자와 일치하는 저자가 여러 명임');\n} else {\n  const idx = hits[0];\n  const matched = authors[idx];\n  const pos = idx + 1;\n  // 임시 규칙: 교수님 정의 확인 후 이 줄만 수정\n  role = pos === 1 ? '주저자' : (pos === 2 ? '부저자' : '공동저자');\n\n  const eq = Array.isArray(r.equal_authors) ? r.equal_authors.map(norm) : [];\n  const inEqual = eq.includes(norm(matched));\n  const noteLoc = inEqual ? find(r.equal_note, 5) : null;\n\n  if (inEqual && noteLoc) {\n    info.push('공동기여 표기 대상 저자: 역할 검토 필요');\n    quote = String(r.equal_note).replace(/\\s+/g, ' ').trim();\n  } else {\n    if (inEqual) notes.push('공동기여로 추정되나 원문에서 해당 문구를 확인하지 못함: 검토 필요');\n    quote = matched;\n  }\n\n  let loc = noteLoc || find(quote, 3);\n  if (loc) {\n    evPage = loc.page;\n    evPos = loc.ratio < 1 / 3 ? '상단' : (loc.ratio < 2 / 3 ? '중단' : '하단');\n  } else {\n    quote = null;\n    notes.push('근거 위치를 원문에서 찾지 못함');\n  }\n}\n\nconst allNotes = [base.review_note, ...notes, ...info].filter(Boolean);\nreturn {\n  json: {\n    ...base,\n    _page1,\n    author_role: role,\n    role_evidence_quote: quote ? quote.slice(0, 200) : null,\n    role_evidence_page: evPage,\n    role_evidence_position: evPos,\n    needs_review: Boolean(base.needs_review) || notes.length > 0,\n    review_note: allNotes.length ? allNotes.join(' / ') : null\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        320
+      ],
+      "id": "cd07a689-aaee-4975-9775-1eab11fa9e44",
+      "name": "role_calc"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini-3.1-flash-lite"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1376,
+        112
+      ],
+      "id": "71fc332f-4799-4e89-a197-2140e8294ec8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  title AS \"논문명\",\n  authors AS \"저자목록\",\n  author_count AS \"저자수\",\n  journal AS \"저널이름\",\n  volume_issue AS \"권호\",\n  pages AS \"페이지\",\n  pub_date AS \"게재일\",\n  doi AS \"DOI\",\n  issn AS \"ISSN\",\n  COALESCE(author_role, '') AS \"지원자_역할\",\n  CASE\n    WHEN role_evidence_page IS NULL THEN ''\n    ELSE role_evidence_page || '페이지 ' ||\n         COALESCE(role_evidence_position, '') || ' — ' ||\n         COALESCE(role_evidence_quote, '')\n  END AS \"역할_근거\"\nFROM public.papers\nWHERE applicant_name = ANY(string_to_array($1, ','))\nORDER BY applicant_name, source_file;",
+        "options": {
+          "queryReplacement": "={{ [...new Set($input.all().map(item => item.json.applicant_name).filter(Boolean))].join(',') }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        3136,
+        560
+      ],
+      "id": "70bb20de-9482-4f15-91fd-9673bcc42ff6",
+      "name": "Execute a SQL query",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "paper_evaluation.xlsx"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        3344,
+        608
+      ],
+      "id": "ed1bddef-9666-4807-b3a0-64791f76b39f",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "gemini-3.1-flash-lite"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1616,
+        336
+      ],
+      "id": "d1e2b064-4f24-4d07-9a79-12e7e0d6792b",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=다음은 논문 1페이지 원문과, 이 원문에서 추출한 결과다. 추출 결과가 원문과 일치하는지 검토한다.\n값을 고치지 말고, 의심되는 항목만 보고한다. 반드시 아래 JSON 한 개만 출력한다. 설명과 코드블록은 쓰지 않는다.\n{\"suspect\": [{\"field\": \"항목명\", \"reason\": \"의심 이유\", \"quote\": \"근거가 되는 원문을 그대로 복사\"}]}\n문제가 없으면 {\"suspect\": []}를 출력한다.\n\n규칙:\n- 원문에서 직접 확인되는 근거가 있을 때만 의심 항목에 포함한다. 추측하지 않는다.\n- '확인 불가'로 표기된 항목은 원문에 해당 정보가 실제로 없는지만 확인한다.\n- field는 title, authors, journal, volume_issue, pages, pub_date, doi, issn 중 하나만 쓴다.\n- quote는 요약이나 수정 없이 원문 그대로 복사한다.\n- 추출값과 원문이 실제로 다르다는 근거가 있을 때만 의심 항목에 넣는다. 문제가 없다고 판단했거나 순서·대소문자·기호 같은 사소한 표기 차이는 넣지 않는다.\n\n[지원자]\n{{ $json.applicant_name }}\n\n[추출 결과]\n{{ JSON.stringify({title: $json.title, authors: $json.authors, journal: $json.journal, volume_issue: $json.volume_issue, pages: $json.pages, pub_date: $json.pub_date, doi: $json.doi, issn: $json.issn}) }}\n\n[1페이지 원문]\n{{ $json._page1 }}",
+        "batching": {
+          "batchSize": 2,
+          "delayBetweenBatches": 3000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1616,
+        176
+      ],
+      "id": "0bdc57a7-e2ab-4bc0-bf28-421246c43434",
+      "name": "verify_chain",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { _page1, ...base } = $('role_calc').itemMatching($itemIndex).json;\nconst raw = String($input.item.json.text ?? $input.item.json.output ?? '');\n\nlet v = null;\ntry {\n  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');\n  v = JSON.parse(raw.slice(s, e + 1));\n} catch (err) {}\n\nconst flat = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');\nconst page = flat(_page1);\nconst notes = [];\nlet groundedCount = 0;\nconst pagesByCode = /페이지를 PDF 쪽번호로/.test(String(base.review_note || ''));\n\nif (v === null || !Array.isArray(v.suspect)) {\n  notes.push('검증 LLM 응답을 읽지 못함');\n} else {\n  for (const x of v.suspect) {\n    const q = flat(x.quote);\n    const grounded = q.length >= 5 && page.includes(q);\n    const byCode = x.field === 'pages' && pagesByCode; // 코드가 PDF 쪽번호로 검증한 값은 LLM 의심으로 올리지 않음\n    const cur = base[x.field];\n    const noValue = cur == null || ['', '확인 불가', 'null'].includes(String(cur).trim()); // 추출값이 없으면 검증할 대상이 없음\n    if (grounded && !byCode && !noValue) groundedCount++;\n    notes.push(`검증 LLM 의심[${x.field}]: ${x.reason}` + (byCode ? ' (코드가 PDF 쪽번호로 검증한 값이라 제외)' : (noValue ? ' (추출값이 확인 불가라 제외)' : (grounded ? '' : ' (근거 문장이 원문에서 확인되지 않음)'))));\n  }\n}\n\nconst all = [base.review_note, ...notes].filter(Boolean);\nreturn {\n  json: {\n    ...base,\n    needs_review: Boolean(base.needs_review) || groundedCount > 0 || v === null || !Array.isArray(v.suspect),\n    review_note: all.length ? all.join(' / ') : null\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        464
+      ],
+      "id": "cfa1fdd1-7023-459b-9a47-716556c83ecf",
+      "name": "verify_merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fix = (s) => {\n  s = String(s);\n  // UTF-8 바이트가 latin1로 잘못 읽힌 경우(깨진 한글)만 복구\n  if (/[\\u0080-ÿ]/.test(s) && /^[\\u0000-ÿ]*$/.test(s)) {\n    try {\n      const t = Buffer.from(s, 'latin1').toString('utf8');\n      if (!t.includes('�')) s = t;\n    } catch (e) {}\n  }\n  return s.normalize('NFC');\n};\n\n// 외부 ZIP(최종모음) 안의 지원자별 ZIP을 하나씩 꺼낸다. 지원자 이름 = 안쪽 ZIP 파일명\nconst out = [];\nfor (const item of $input.all()) {\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    const name = String(bin.fileName || key);\n    const base = name.split('/').pop();\n    if (name.includes('__MACOSX') || base.startsWith('._')) continue;\n    if (!/\\.zip$/i.test(base)) continue;\n    const applicant = fix(base).replace(/\\.zip$/i, '').trim() || '(미지정)';\n    out.push({ json: { applicant_name: applicant }, binary: { paper: bin } });\n  }\n}\nif (out.length === 0) throw new Error('외부 ZIP 안에서 지원자별 ZIP을 찾지 못했어요');\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -32
+      ],
+      "id": "90749848-5fbd-4954-9471-e747ef777cd3",
+      "name": "split_zips"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "paper"
+      },
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -32
+      ],
+      "id": "af0f5bd9-9ade-4ccd-84d8-6115232df623",
+      "name": "Compression1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3f74f6ba-84d6-4afc-a20e-f411dad63d8d",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "02451d8a-7da4-4d60-a2ba-727a7ca7136c",
+              "leftValue": "={{ $json.applicant_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2672,
+        672
+      ],
+      "id": "5f5dded4-a3a8-493c-a329-f523d740d315",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const data = { ...item.json };\n  let text = String(data.text ?? '')\n    .replace(/^```json\\s*/i, '').replace(/^```\\s*/i, '').replace(/\\s*```$/, '').trim();\n  try { data.raw_llm_json = JSON.parse(text); }\n  catch (e) { data.raw_llm_json = null; }   // 검증 응답 없음/깨짐 -> verify_merge에서 검토 필요로 표시\n  return { json: data };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        304
+      ],
+      "id": "ab4743c4-a386-47eb-8d6b-766e2a2845a8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const data = { ...item.json };\n  delete data.title_en; // 검색용 임시 값\n\n  // 제목을 못 읽은 경우: 파일명을 붙여 (title, applicant_name) 중복 방지\n  const t = (data.title ?? '').toString().trim();\n  if (!t || /^(확인 불가|직접 확인 필요|검토 필요)/.test(t)) {\n    data.title = `확인 불가 (${data.source_file || 'unknown'})`;\n  }\n\n  let raw = data.raw_llm_json;\n  if (typeof raw === 'string') {\n    const cleaned = raw.replace(/```json\\s*/gi, '').replace(/```/g, '').trim();\n    try {\n      const s = cleaned.indexOf('{'), e = cleaned.lastIndexOf('}');\n      data.raw_llm_json = JSON.parse(cleaned.slice(s, e + 1));\n    } catch (err) {\n      data.raw_llm_json = { parse_error: true, raw_text: cleaned.slice(0, 3000) };\n    }\n  }\n  return { json: data };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        656
+      ],
+      "id": "b0260915-805e-49b1-ba78-c3256e5c9081",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const NA = '확인 불가';\nconst j = $input.item.json;\nconst t = $('Extract from File').itemMatching($itemIndex).json.text;\nconst pageArr = Array.isArray(t) ? t.map(x => String(x ?? '')) : [String(t ?? '')];\nconst page1 = Array.isArray(t) ? String(t[0] ?? '') : String(t ?? '').slice(0, 5000);\n\nconst flat = (s) => String(s || '').replace(/\\s/g, '').toLowerCase();\nconst notes = [];  // 사람이 확인해야 하는 것 (검토 필요로 올림)\nconst info = [];   // 코드가 근거 있게 채운 것 (기록만 남김)\nlet doi = j.doi;\nlet issn = j.issn;\nlet pages = j.pages;\nlet volume_issue = j.volume_issue;\n\n// ---- DOI / ISSN ----\nconst issnValid = (s) => {\n  const m = String(s).match(/^(\\d{4})-(\\d{3})([\\dXx])$/);\n  if (!m) return false;\n  const d = (m[1] + m[2]).split('').map(Number);\n  const sum = d.reduce((a, v, i) => a + v * (8 - i), 0);\n  const c = (11 - (sum % 11)) % 11;\n  return (c === 10 ? 'X' : String(c)) === m[3].toUpperCase();\n};\nconst doiSet = new Set(\n  (page1.match(/10\\.\\d{4,9}\\/[^\\s\"<>]+/g) || []).map(x => x.replace(/[.,;:)\\]]+$/, ''))\n);\nconst issnSet = new Set((page1.match(/\\b\\d{4}-\\d{3}[\\dXx]\\b/g) || []).filter(issnValid).map(x => x.toUpperCase()));\nconst doiC = [...doiSet];\nconst issnC = [...issnSet];\n\nif (doi === NA || !doi) {\n  if (doiC.length === 1) { doi = doiC[0]; info.push('DOI를 코드가 1페이지에서 보완함'); }\n  else if (doiC.length > 1) notes.push('1페이지에 DOI 후보가 여러 개임: ' + doiC.join(', '));\n} else if (!/^10\\.\\d{4,9}\\/\\S+$/.test(doi)) {\n  notes.push('DOI 형식 이상');\n} else if (doiC.length > 0 && !doiC.some(c => flat(c) === flat(doi))) {\n  notes.push('LLM DOI가 1페이지 후보와 다름: ' + doiC.join(', '));\n}\nif (issn === NA || !issn) {\n  if (issnC.length === 1) { issn = issnC[0]; info.push('ISSN을 코드가 1페이지에서 보완함'); }\n  else if (issnC.length > 1) notes.push('1페이지에 ISSN 후보가 여러 개임(전자/인쇄 구분 필요): ' + issnC.join(', '));\n} else if (!issnValid(issn)) {\n  notes.push('ISSN 형식 또는 체크디지트 이상');\n}\n\n// ---- 페이지 ----\n// PDF 첫 쪽과 마지막 쪽 하단의 쪽번호를 읽고, (마지막 - 첫 + 1) = 전체 쪽수일 때만 신뢰한다.\n// 쪽번호 추정: 각 쪽의 줄 맨 앞/맨 뒤 숫자 중 \"쪽 위치 + 시작번호\"로 일관되게 나타나는 값을 찾는다.\n// 쪽번호 위치가 제각각이어도 되고, 끝의 빈 쪽이나 머리말만 있는 쪽이 있어도 된다.\nconst edgeNums = (s) => {\n  const out = new Set();\n  for (const ln of String(s || '').split(/\\n+/).map(x => x.trim()).filter(Boolean)) {\n    let m = ln.match(/^(\\d{1,5})(?=\\s|$)/); if (m) out.add(Number(m[1]));\n    m = ln.match(/(?:^|\\s)(\\d{1,5})$/); if (m) out.add(Number(m[1]));\n  }\n  return out;\n};\nlet derived = null;\nif (pageArr.length >= 4) {\n  const toks = pageArr.map(edgeNums);\n  const votes = new Map();\n  toks.forEach((set, i) => set.forEach(t => { const off = t - i; if (off >= 1) votes.set(off, (votes.get(off) || 0) + 1); }));\n  const ranked = [...votes.entries()].sort((x, y) => y[1] - x[1]);\n  const need = Math.max(4, Math.ceil(pageArr.length * 0.4));\n  let pick = null, artifact = false;\n  if (ranked.length && ranked[0][1] >= need) {\n    const [o1, v1] = ranked[0];\n    const second = ranked[1];\n    // 홀수 쪽에만 앞에 '1'이 붙어 추출되는 PDF(예: 1169/170/1171/172)는 두 후보(1169, 169)가 비슷한 표를 받는다.\n    // 두 후보가 '1'+숫자 관계이고 표 차이가 작을 때만 '1'을 뗀 쪽을 택한다.\n    const [longer, shorter] = second && String(o1).length !== String(second[0]).length\n      ? (String(o1).length > String(second[0]).length ? [o1, second[0]] : [second[0], o1]) : [null, null];\n    const close = second && Math.abs(v1 - second[1]) <= Math.max(2, Math.ceil(pageArr.length * 0.1));\n    const third = ranked[2];\n    if (second && close && longer !== null && String(longer) === '1' + String(shorter) && (!third || third[1] < Math.min(v1, second[1]))) {\n      pick = shorter; artifact = true;\n      info.push('홀수 쪽번호 앞의 1을 추출 잡음으로 보고 제외함');\n    } else if (!second || v1 > second[1]) {\n      pick = o1;\n    }\n  }\n  if (pick !== null) {\n    const off = pick;\n    const hit = (set, v) => set.has(v) || (artifact && set.has(Number('1' + v)));\n    let lastIdx = -1;\n    toks.forEach((set, i) => { if (hit(set, off + i)) lastIdx = i; });\n    // 마지막 쪽이 빈 쪽/머리말만 있는 쪽 1장까지는 허용\n    if (lastIdx >= pageArr.length - 2) derived = { f: off, l: off + lastIdx };\n  }\n}\nif (pages && pages !== NA && !/^(\\d{1,6}-\\d{1,6}|[eE]?\\d{1,8})$/.test(pages)) {\n  notes.push(`페이지 형식 이상으로 제외함(원값: ${pages})`);\n  pages = NA;\n}\n// e-번호(논문 번호, 예: e1005282)가 이미 있으면 PDF 쪽번호(1-18 등)로 덮어쓰지 않는다\nif (derived && /^e\\d+$/i.test(String(pages ?? '').trim())) {\n  info.push('페이지가 논문 번호(e-번호) 형식이라 PDF 쪽번호로 보정하지 않음');\n  derived = null;\n}\nif (derived) {\n  const rng = `${derived.f}-${derived.l}`;\n  const hasVol = volume_issue && volume_issue !== NA;\n  if (derived.f === 1 && !hasVol) {\n    // 권호도 없고 쪽번호가 1부터면 출판본 쪽수가 아닐 수 있음(예: 프리프린트)\n    notes.push(`PDF 쪽번호가 1부터 시작함(${rng}): 출판본 쪽수인지 확인 필요`);\n  } else if (pages !== rng) {\n    if (pages && pages !== NA) info.push(`페이지를 PDF 쪽번호로 보정함(LLM: ${pages})`);\n    else info.push('페이지를 PDF 쪽번호로 보완함');\n    pages = rng;\n  } else {\n    info.push('페이지를 PDF 쪽번호로 확인함');\n  }\n}\n\n// ---- 권호 ----\nconst journalName = String(j.journal || '');\nconst isConf = /proceedings|conference|workshop|symposium|findings of|annual meeting/i.test(journalName);\nconst CONF_VOLUME = null; // 교수님 기준 확정 후 '해당 없음(학회 논문집)' 등으로 바꾼다. null이면 변경하지 않음.\nif (isConf) {\n  if (CONF_VOLUME) volume_issue = CONF_VOLUME;\n} else if (!volume_issue || volume_issue === NA) {\n  const vs = [...new Set((page1.match(/\\bvol(?:ume)?\\.?\\s*(\\d{1,4})\\b/gi) || []).map(x => x.replace(/\\D/g, '')))];\n  const is = [...new Set((page1.match(/\\b(?:no|issue|number)\\.?\\s*(\\d{1,3})\\b/gi) || []).map(x => x.replace(/\\D/g, '')))];\n  if (vs.length === 1) {\n    volume_issue = is.length === 1 ? `${vs[0]}(${is[0]})` : vs[0];\n    info.push('권호를 코드가 1페이지에서 보완함');\n  } else if (vs.length > 1) {\n    notes.push('1페이지에 권 후보가 여러 개임: ' + vs.join(', '));\n  }\n}\n\nconst all = [j.review_note, ...notes, ...info].filter(Boolean);\nreturn {\n  json: {\n    ...j,\n    doi, issn, pages, volume_issue,\n    needs_review: Boolean(j.needs_review) || notes.length > 0,\n    review_note: all.length ? all.join(' / ') : null\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        352
+      ],
+      "id": "3e397270-dbdb-4243-8efe-38fe8303d46b",
+      "name": "doi_issn_check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "67af1d7f-67ac-41bc-94e6-b6dc27059bc2",
+              "leftValue": "={{\n  (() => {\n    const missing = (v) =>\n      v == null ||\n      ['', '확인 불가', 'null', 'n/a', 'none']\n        .includes(String(v).trim().toLowerCase());\n\n    return (\n      !missing($json.title)\n      &&\n      (\n        !missing($json.authors)\n        ||\n        !missing($json.doi)\n      )\n      &&\n      [\n        'journal',\n        'volume_issue',\n        'pages',\n        'pub_date',\n        'doi',\n        'issn'\n      ].some(field => missing($json[field]))\n    );\n  })()\n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2112,
+        464
+      ],
+      "id": "8c0e2f45-9851-42df-b6ce-194d831f15ec",
+      "name": "Crossref Needed"
+    },
+    {
+      "parameters": {
+        "url": "={{ (() => { const d = String($json.doi ?? '').trim(); const has = d !== '' && d !== '확인 불가' && d.toLowerCase() !== 'null'; if (has) return 'https://doi.org/' + d.replace(/^https?:\\/\\/(?:dx\\.)?doi\\.org\\//i, ''); const en = String($json.title_en ?? '').trim(); const hasEn = en !== '' && en !== '확인 불가'; let u = 'https://api.crossref.org/works?rows=10&query.bibliographic=' + encodeURIComponent(hasEn ? en : String($json.title)); if (!hasEn) u += '&query.author=' + encodeURIComponent(String($json.authors).split(',')[0].trim()); return u; })() }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "={{ (() => { const d = String($json.doi ?? '').trim().toLowerCase(); return d !== '' && d !== '확인 불가' && d !== 'null'; })() ? 'application/vnd.citationstyles.csl+json' : 'application/json' }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 5000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2272,
+        512
+      ],
+      "id": "0dceb332-8aeb-42f7-97dd-ccdd7b123e12",
+      "name": "Crossref Lookup",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst NA = '확인 불가';\nconst ISSN_TODO = '직접 확인 필요'; // PDF·DOI 조회·학술지 조회에서 모두 못 찾은 경우\n\n// 학술대회 논문집·발표집은 ISSN/DOI가 없을 수 있다 (저널명에 아래 단어가 있을 때만 판단)\nconst CONF_RE = /학술\\s*대회|학술\\s*발표|추계|춘계|심포지엄|워크숍|워크샵|\\bproceedings?\\b|\\bconference\\b|\\bsymposium\\b|\\bworkshop\\b|^findings of\\b|\\b(ICLR|ICML|NeurIPS|NIPS|NAACL|EMNLP|EACL|LREC|COLING|AAAI|IJCAI|CVPR|ICCV|ECCV|ACL)\\b/i;\n// 'Proceedings'가 들어가도 ISSN이 있는 정식 학술지·시리즈는 제외\nconst NOT_CONF_RE = /proceedings of the (national academy|ieee|vldb|royal)|proceedings of machine learning research|transactions of the association/i;\n\nconst isConf = (r) => {\n  const j = String(r?.journal ?? '');\n  return CONF_RE.test(j) && !NOT_CONF_RE.test(j);\n};\n\nconst issnFallback = (r, notes) => {\n  if (isConf(r)) {\n    notes.push('학술대회 논문집으로 보임: ISSN/DOI가 원래 없을 수 있음(사람 확인 권장)');\n    return NA;\n  }\n  return ISSN_TODO;\n};\n\nconst missing = (v) =>\n  v == null ||\n  ['', '확인 불가', 'null', 'n/a', 'none']\n    .includes(String(v).trim().toLowerCase());\n\nconst normalize = (v) => String(v ?? '')\n  .normalize('NFKD')\n  .replace(/\\p{M}/gu, '')\n  .toLowerCase()\n  .replace(/[^\\p{L}\\p{N}]/gu, '');\n\nconst nameTokens = (v) => String(v ?? '')\n  .normalize('NFKD')\n  .replace(/\\p{M}/gu, '')\n  .toLowerCase()\n  .split(/[^\\p{L}\\p{N}]+/u)\n  .filter(Boolean);\n\nconst normalizeDOI = (v) => String(v ?? '')\n  .trim()\n  .toLowerCase()\n  .replace(/^https?:\\/\\/(?:dx\\.)?doi\\.org\\//i, '')\n  .replace(/^doi:\\s*/i, '');\n\nconst sameName = (a, b) => {\n  const x = nameTokens(a);\n  const y = nameTokens(b);\n\n  if (!x.length || !y.length) return false;\n\n  if (normalize(a) === normalize(b)) return true;\n\n  if (\n    [...x].sort().join('') ===\n    [...y].sort().join('')\n  ) return true;\n\n  const variants = (tokens) => {\n    if (tokens.length < 2) return [];\n\n    return [\n      {\n        family: tokens[tokens.length - 1],\n        given: tokens.slice(0, -1)\n      },\n      {\n        family: tokens[0],\n        given: tokens.slice(1)\n      }\n    ];\n  };\n\n  return variants(x).some(p =>\n    variants(y).some(q => {\n      if (p.family !== q.family) return false;\n\n      const len = Math.min(\n        p.given.length,\n        q.given.length\n      );\n\n      if (!len) return false;\n\n      for (let i = 0; i < len; i++) {\n        const u = p.given[i];\n        const v = q.given[i];\n\n        if (u === v) continue;\n\n        if (\n          (u.length === 1 || v.length === 1) &&\n          u[0] === v[0]\n        ) continue;\n\n        return false;\n      }\n\n      const extra = p.given.length > q.given.length\n        ? p.given.slice(len)\n        : q.given.slice(len);\n\n      return extra.every(t => t.length === 1);\n    })\n  );\n};\n\n// 문자열 편집 거리 계산\nconst editDistance = (a, b) => {\n  const x = [...a];\n  const y = [...b];\n\n  const dp = Array.from(\n    { length: x.length + 1 },\n    () => Array(y.length + 1).fill(0)\n  );\n\n  for (let i = 0; i <= x.length; i++) {\n    dp[i][0] = i;\n  }\n\n  for (let j = 0; j <= y.length; j++) {\n    dp[0][j] = j;\n  }\n\n  for (let i = 1; i <= x.length; i++) {\n    for (let j = 1; j <= y.length; j++) {\n      dp[i][j] = Math.min(\n        dp[i - 1][j] + 1,\n        dp[i][j - 1] + 1,\n        dp[i - 1][j - 1] +\n          (x[i - 1] === y[j - 1] ? 0 : 1)\n      );\n    }\n  }\n\n  return dp[x.length][y.length];\n};\n\n// 저자명 유사도 확인\nconst similarName = (a, b) => {\n  const x = nameTokens(a);\n  const y = nameTokens(b);\n\n  if (x.length < 2 || x.length !== y.length) {\n    return false;\n  }\n\n  // 이름 구성 요소 중 적어도 하나는 정확히 일치\n  const exactToken = x.some(\n    (token, i) => token.length >= 2 && token === y[i]\n  );\n\n  if (!exactToken) return false;\n\n  const distances = x.map(\n    (token, i) => editDistance(token, y[i])\n  );\n\n  // 한 구성 요소에서만 작은 철자 차이 허용\n  const changed = distances.filter(d => d > 0);\n\n  if (changed.length !== 1) return false;\n\n  const nx = normalize(a);\n  const ny = normalize(b);\n\n  const length = Math.max(nx.length, ny.length);\n\n  if (length < 8) return false;\n\n  const distance = editDistance(nx, ny);\n  const similarity = 1 - distance / length;\n\n  return distance <= 2 && similarity >= 0.80;\n};\n\n// Crossref 저자 목록 생성\nconst getCrossrefAuthors = (record) =>\n  (record.author ?? []).map(a =>\n    `${a.given ?? ''} ${a.family ?? ''}`.trim()\n  );\n\n// 학술지 이름으로 Crossref 학술지 ISSN 조회\nconst journalCache = new Map();\n\nconst lookupJournalIssn = async (title) => {\n  const key = normalize(title);\n\n  if (!key) return { issns: [], error: null };\n\n  if (!journalCache.has(key)) {\n    journalCache.set(key, (async () => {\n      try {\n        const res = await this.helpers.httpRequest({\n          method: 'GET',\n          url: 'https://api.crossref.org/journals',\n          qs: { query: String(title), rows: 5 },\n          json: true,\n          timeout: 20000\n        });\n\n        const items = res?.message?.items ?? [];\n        const same = items.filter(j => normalize(j.title) === key);\n\n        if (same.length !== 1) {\n          return {\n            issns: [],\n            error: same.length > 1 ? '학술지 후보가 여러 개' : null\n          };\n        }\n\n        const issns = [...new Set((same[0].ISSN ?? [])\n          .map(v => String(v).trim().toUpperCase())\n          .filter(v => /^\\d{4}-\\d{3}[\\dX]$/.test(v)))].sort();\n\n        return { issns, error: null };\n\n      } catch (e) {\n        return {\n          issns: [],\n          error: String(e.message ?? e).slice(0, 60)\n        };\n      }\n    })());\n  }\n\n  return journalCache.get(key);\n};\n\nconst parsed = await Promise.all($input.all().map(async (item, index) => {\n  const base = $('Crossref Needed')\n    .itemMatching(index).json;\n\n  const result = { ...base };\n  const notes = [];\n\n  // DOI가 없고 영문 제목이 있으면 영문 제목이 정확히 같은 Crossref 논문을 찾는다\n  let viaTitle = null;\n\n  if (missing(base.doi) && !missing(base.title_en)) {\n    const cands = item.json?.message?.items ?? [];\n    const ten = normalize(base.title_en);\n    const baseYear = String(base.pub_date ?? '').match(/\\b(?:19|20)\\d{2}\\b/)?.[0];\n\n    const hit = cands.filter(c => {\n      if (!c.DOI || normalize(c.title?.[0]) !== ten) return false;\n      if (['posted-content', 'preprint'].includes(c.type)) return false;\n\n      const y = c.issued?.['date-parts']?.[0]?.[0] ??\n        c.published?.['date-parts']?.[0]?.[0];\n\n      return !(baseYear && y && Number(baseYear) !== Number(y));\n    });\n\n    const uniq = [...new Map(hit.map(c => [normalizeDOI(c.DOI), c])).values()];\n\n    if (uniq.length === 1) {\n      viaTitle = uniq[0];\n      result.doi = viaTitle.DOI;\n\n      notes.push('DOI: 영문 제목 일치로 Crossref 보완');\n\n      const nAuth = Array.isArray(viaTitle.author)\n        ? viaTitle.author.length\n        : null;\n\n      if (nAuth && Number(base.author_count) && nAuth !== Number(base.author_count)) {\n        notes.push(`Crossref 저자 수(${nAuth})가 추출값(${base.author_count})과 다름`);\n        result.needs_review = true;\n      }\n\n    } else if (uniq.length > 1) {\n      notes.push('영문 제목이 같은 Crossref 후보가 여러 개(참고)');\n    }\n  }\n\n  // DOI가 이미 있는 논문: doi.org(CSL JSON) 직접 조회 결과로 빈칸 보완\n  if (!missing(result.doi)) {\n    let rec = viaTitle ?? item.json;\n\n    // 응답이 글자 덩어리로 오는 경우에도 JSON으로 읽어본다\n    const rawBody = typeof rec === 'string'\n      ? rec\n      : (typeof rec?.data === 'string'\n        ? rec.data\n        : (typeof rec?.body === 'string' ? rec.body : null));\n\n    if (typeof rec?.DOI !== 'string' && rawBody) {\n      try {\n        rec = JSON.parse(rawBody);\n      } catch (e) {}\n    }\n\n    const finish = () => {\n      if (missing(result.doi)) result.doi = NA;\n      if (missing(result.issn)) result.issn = issnFallback(result, notes);\n\n      result.review_note = [base.review_note, ...notes]\n        .filter(Boolean).join(' / ') || null;\n\n      return { json: result, pairedItem: { item: index } };\n    };\n\n    if (\n      typeof rec?.DOI !== 'string' ||\n      normalizeDOI(rec.DOI) !== normalizeDOI(result.doi)\n    ) {\n      const why = typeof rec?.DOI === 'string'\n        ? `조회된 DOI(${rec.DOI})가 추출 DOI(${result.doi})와 다름`\n        : `응답 항목: ${Object.keys(rec ?? {}).slice(0, 6).join(',') || '없음'}${rec?.error?.message ? ' / 오류: ' + String(rec.error.message).slice(0, 80) : ''}${rawBody ? ' / 본문 앞부분: ' + rawBody.slice(0, 60).replace(/\\s+/g, ' ') : ''}`;\n\n      notes.push('DOI 조회 실패(참고): ' + why);\n      return finish();\n    }\n\n    const jn = Array.isArray(rec['container-title'])\n      ? rec['container-title'][0]\n      : rec['container-title'];\n\n    if (missing(result.journal) && !missing(jn)) {\n      result.journal = String(jn);\n      notes.push('저널명: DOI 조회 보완');\n    }\n\n    const vol = rec.volume, iss = rec.issue;\n    const nums = String(result.volume_issue ?? '').match(/\\d+/g)?.map(Number) ?? [];\n\n    if (missing(result.volume_issue)) {\n      if (!missing(vol) && !missing(iss)) {\n        result.volume_issue = `${vol}(${iss})`;\n        notes.push('권호: DOI 조회 보완');\n      } else if (!missing(vol)) {\n        result.volume_issue = String(vol);\n        notes.push('권: DOI 조회 보완');\n      }\n    } else if (\n      (!missing(vol) && !nums.includes(Number(vol))) ||\n      (!missing(iss) && !nums.includes(Number(iss)))\n    ) {\n      notes.push(`DOI 조회 권호(${vol ?? ''}/${iss ?? ''})가 추출값(${result.volume_issue})과 다름`);\n      result.needs_review = true;\n    }\n\n    const pg = !missing(rec.page)\n      ? String(rec.page).replace(/\\s*[–—-]\\s*/g, '-')\n      : null;\n\n    if (pg) {\n      if (missing(result.pages)) {\n        result.pages = pg;\n        notes.push('페이지: DOI 조회 보완');\n      } else if (String(result.pages) !== pg) {\n        const a = String(result.pages).match(/^(\\d+)-(\\d+)$/);\n        const b = pg.match(/^(\\d+)-(\\d+)$/);\n\n        if (a && b && a[1] === b[1] && Math.abs(Number(a[2]) - Number(b[2])) === 1) {\n          notes.push(`페이지: DOI 조회값(${pg})으로 확정 (PDF 계산 ${result.pages}, 1쪽 차이는 빈 쪽 포함 여부일 수 있음)`);\n          result.pages = pg;\n        } else {\n          notes.push(`DOI 조회 페이지(${pg})가 추출값(${result.pages})과 다름`);\n          result.needs_review = true;\n        }\n      }\n    }\n\n    const dp = rec.issued?.['date-parts']?.[0];\n\n    if (missing(result.pub_date) && Array.isArray(dp) && dp.length && dp[0]) {\n      result.pub_date = dp.map((v, i) =>\n        i === 0 ? String(v) : String(v).padStart(2, '0')\n      ).join('-');\n\n      notes.push('게재일: DOI 조회 보완');\n    }\n\n    const issns = [...new Set(\n      (Array.isArray(rec.ISSN) ? rec.ISSN : (rec.ISSN ? [rec.ISSN] : []))\n        .map(v => String(v).trim().toUpperCase())\n        .filter(v => /^\\d{4}-\\d{3}[\\dX]$/.test(v))\n    )].sort();\n\n    if (missing(result.issn)) {\n      if (issns.length) {\n        result.issn = issns.join(', ');\n        notes.push('ISSN: DOI 조회 보완' + (issns.length > 1\n          ? ' (인쇄/전자 구분 없이 모두 기록, 교수님 기준 확인 필요)'\n          : ''));\n      } else {\n        const jr = await lookupJournalIssn(jn ?? result.journal);\n\n        if (jr.issns.length) {\n          result.issn = jr.issns.join(', ');\n          notes.push('ISSN: Crossref 학술지 조회 보완(학술지 이름 일치)' + (jr.issns.length > 1\n            ? ' (인쇄/전자 구분 없이 모두 기록, 교수님 기준 확인 필요)'\n            : ''));\n        } else {\n          notes.push('DOI 조회: ISSN 정보 미제공(참고)' + (jr.error\n            ? ` / 학술지 조회 실패: ${jr.error}`\n            : ''));\n        }\n      }\n    }\n\n    return finish();\n  }\n\n  // Crossref 검색 결과가 없을 수도 있으므로 안전하게 빈 배열 처리\n  const candidates = item.json?.message?.items ?? [];\n\n  const title = normalize(base.title);\n\n  const authors = (\n    Array.isArray(base.authors)\n      ? base.authors\n      : String(base.authors ?? '').split(',')\n  )\n    .filter(a => !missing(a))\n    .map(a => String(a).trim())\n    .filter(Boolean);\n\n  const matched = candidates.filter(c => {\n\n    // 논문 제목 확인\n    if (missing(base.title)) return false;\n\n    if (title !== normalize(c.title?.[0])) {\n      return false;\n    }\n\n    // 기존 DOI가 있으면 반드시 일치\n    if (!missing(base.doi)) {\n      return normalizeDOI(base.doi) === normalizeDOI(c.DOI);\n    }\n\n    // DOI가 없으면 기존의 엄격한 저자 매칭 유지\n    const candidateAuthors = getCrossrefAuthors(c);\n\n    if (!authors.length) return false;\n\n    if (authors.length !== candidateAuthors.length) return false;\n\n    if (\n      !authors.every(\n        (a, i) => sameName(a, candidateAuthors[i])\n      )\n    ) return false;\n\n    // 사전 공개본과 정식 출판본 혼동 방지\n    if (['posted-content', 'preprint'].includes(c.type)) return false;\n\n    // 발행 연도 확인\n    const baseYear = String(base.pub_date ?? '')\n      .match(/\\b(?:19|20)\\d{2}\\b/)?.[0];\n\n    const crossrefYear =\n      c.published?.['date-parts']?.[0]?.[0] ??\n      c.issued?.['date-parts']?.[0]?.[0];\n\n    if (\n      baseYear &&\n      crossrefYear &&\n      Number(baseYear) !== Number(crossrefYear)\n    ) return false;\n\n    return true;\n  });\n\n  // 동일 DOI 중복 제거\n  const unique = [...new Map(\n    matched\n      .filter(c => !missing(c.DOI))\n      .map(c => [normalizeDOI(c.DOI), c])\n  ).values()];\n\n  if (unique.length === 1) {\n    const best = unique[0];\n\n    // 저자명 교차 검증 및 보정\n    const crossrefAuthors = getCrossrefAuthors(best);\n\n    const exactDOIMatch =\n      !missing(base.doi) &&\n      normalizeDOI(base.doi) === normalizeDOI(best.DOI);\n\n    if (\n      authors.length > 0 &&\n      authors.length === crossrefAuthors.length &&\n      Number(base.author_count) === authors.length &&\n      crossrefAuthors.every(a => !missing(a))\n    ) {\n      // 모든 저자가 동일한 순서로 대응되는지 확인\n      const aligned = authors.every((a, i) =>\n        sameName(a, crossrefAuthors[i]) ||\n        similarName(a, crossrefAuthors[i])\n      );\n\n      if (aligned && exactDOIMatch) {\n        const correctedAuthors = authors.map((a, i) => {\n          const official = crossrefAuthors[i];\n\n          // 단순 대소문자 및 구두점 차이는 유지\n          if (normalize(a) === normalize(official)) {\n            return a;\n          }\n\n          // 이름 순서 또는 이니셜 차이는 유지\n          if (sameName(a, official)) {\n            return a;\n          }\n\n          // 작은 철자 차이만 보정\n          if (similarName(a, official)) {\n            notes.push(\n              `저자명 Crossref 보정: \"${a}\" → \"${official}\"`\n            );\n\n            result.needs_review = true;\n\n            return official;\n          }\n\n          return a;\n        });\n\n        result.authors = correctedAuthors.join(', ');\n        result.author_count = correctedAuthors.length;\n\n      } else if (!aligned) {\n        notes.push(\n          'Crossref: 저자명 또는 저자 순서 불일치, 기존 값 유지'\n        );\n\n        result.needs_review = true;\n      }\n\n    } else {\n      notes.push(\n        'Crossref: 저자 목록 또는 저자 수 불일치, 기존 값 유지'\n      );\n\n      result.needs_review = true;\n    }\n\n    // 저널명 또는 학술대회 논문집 이름\n    const journal = best['container-title']?.[0];\n\n    if (missing(result.journal) && !missing(journal)) {\n      result.journal = journal;\n      notes.push('저널명: Crossref API 보완');\n    }\n\n    // 권호\n    const volume = best.volume;\n    const issue = best.issue;\n\n    if (missing(result.volume_issue)) {\n      if (!missing(volume) && !missing(issue)) {\n        result.volume_issue = `${volume}(${issue})`;\n        notes.push('권호: Crossref API 보완');\n      } else if (!missing(volume)) {\n        result.volume_issue = String(volume);\n        notes.push('권: Crossref API 보완');\n      }\n    }\n\n    // 페이지 또는 논문 번호\n    const pages = !missing(best.page)\n      ? best.page\n      : best['article-number'];\n\n    if (missing(result.pages) && !missing(pages)) {\n      result.pages = String(pages).replace(/\\s*[–—-]\\s*/g, '-');\n      notes.push('페이지: Crossref API 보완');\n    }\n\n    // 공식 발행일\n    const dateParts =\n      best.published?.['date-parts']?.[0] ??\n      best['published-print']?.['date-parts']?.[0] ??\n      best['published-online']?.['date-parts']?.[0] ??\n      best.issued?.['date-parts']?.[0];\n\n    if (\n      missing(result.pub_date) &&\n      Array.isArray(dateParts) &&\n      dateParts.length > 0\n    ) {\n      result.pub_date = dateParts\n        .map((v, i) =>\n          i === 0\n            ? String(v)\n            : String(v).padStart(2, '0')\n        )\n        .join('-');\n\n      notes.push('게재일: Crossref API 보완');\n    }\n\n    // DOI\n    if (missing(result.doi) && best.DOI) {\n      result.doi = best.DOI;\n      notes.push('DOI: Crossref API 보완');\n    }\n\n    // ISSN\n    const issns = (best.ISSN ?? [])\n      .map(v => String(v).trim().toUpperCase())\n      .filter(v => /^\\d{4}-\\d{3}[\\dX]$/.test(v));\n\n    if (missing(result.issn) && issns.length) {\n      result.issn = [...new Set(issns)]\n        .sort()\n        .join(', ');\n\n      notes.push('ISSN: Crossref API 보완');\n    }\n\n    if (missing(result.issn)) {\n      notes.push('Crossref: ISSN 정보 미제공');\n    }\n\n  } else if (unique.length > 1) {\n    notes.push('Crossref: 일치 후보가 여러 개 존재');\n    result.needs_review = true;\n\n  } else {\n    const cc = item.json?.message?.items ?? [];\n\n    const detail = !missing(base.title_en)\n      ? ` [영문 제목 검색: 후보 ${cc.length}개${cc[0] ? ', 1순위: ' + String(cc[0].title?.[0] ?? '').slice(0, 50) : ''}${item.json?.error ? ', 요청 오류: ' + String(item.json.error.message ?? item.json.error).slice(0, 60) : ''}]`\n      : '';\n\n    notes.push('Crossref: 일치하는 논문 없음(참고)' + detail);\n  }\n\n  if (missing(result.doi)) result.doi = NA;\n  if (missing(result.issn)) result.issn = issnFallback(result, notes);\n\n  result.review_note = [\n    base.review_note,\n    ...notes\n  ].filter(Boolean).join(' / ') || null;\n\n  return {\n    json: result,\n    pairedItem: { item: index }\n  };\n}));\n\nreturn parsed;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        336
+      ],
+      "id": "b73ee790-8a78-40bd-90dd-b27b9a9ca4e9",
+      "name": "Crossref Parse"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2496,
+        624
+      ],
+      "id": "d85658c7-2523-4f87-af4b-e38f8ee72ed2",
+      "name": "Crossref Merge"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "paperagent-upload",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        48
+      ],
+      "id": "959a963c-3e30-42e0-9ba5-3fd5505d2c00",
+      "name": "Webhook",
+      "webhookId": "f41fa8b3-194f-48eb-ba14-a067f9c6c6fe"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "papers",
+          "mode": "list",
+          "cachedResultName": "papers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "needs_review": false
+          },
+          "matchingColumns": [
+            "source_file",
+            "applicant_name"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "authors",
+              "displayName": "authors",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author_count",
+              "displayName": "author_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "journal",
+              "displayName": "journal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "volume_issue",
+              "displayName": "volume_issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pages",
+              "displayName": "pages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pub_date",
+              "displayName": "pub_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "doi",
+              "displayName": "doi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "issn",
+              "displayName": "issn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "applicant_match",
+              "displayName": "applicant_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "matched_author",
+              "displayName": "matched_author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author_role",
+              "displayName": "author_role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role_evidence_quote",
+              "displayName": "role_evidence_quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role_evidence_page",
+              "displayName": "role_evidence_page",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "review_note",
+              "displayName": "review_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "applicant_name",
+              "displayName": "applicant_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_file",
+              "displayName": "source_file",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "needs_review",
+              "displayName": "needs_review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "raw_llm_json",
+              "displayName": "raw_llm_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role_evidence_position",
+              "displayName": "role_evidence_position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "author_keywords",
+              "displayName": "author_keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic_keywords",
+              "displayName": "topic_keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "topic_keywords_ko",
+              "displayName": "topic_keywords_ko",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "main_topic",
+              "displayName": "main_topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "manual_fields",
+              "displayName": "manual_fields",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "manual_updated_at",
+              "displayName": "manual_updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2976,
+        608
+      ],
+      "id": "427618d1-68b0-4803-817c-3561d9ee9eb3",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "doi_issn_check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compression": {
+      "main": [
+        [
+          {
+            "node": "split_zips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "split_pdfs": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "role_chain": {
+      "main": [
+        [
+          {
+            "node": "role_calc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "role_calc": {
+      "main": [
+        [
+          {
+            "node": "verify_chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "role_chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "verify_chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verify_chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verify_merge": {
+      "main": [
+        [
+          {
+            "node": "Crossref Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "split_zips": {
+      "main": [
+        [
+          {
+            "node": "Compression1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compression1": {
+      "main": [
+        [
+          {
+            "node": "split_pdfs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "verify_merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "doi_issn_check": {
+      "main": [
+        [
+          {
+            "node": "role_chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crossref Needed": {
+      "main": [
+        [
+          {
+            "node": "Crossref Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crossref Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Crossref Lookup": {
+      "main": [
+        [
+          {
+            "node": "Crossref Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crossref Parse": {
+      "main": [
+        [
+          {
+            "node": "Crossref Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crossref Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Compression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dc99ecf8-d950-4ee7-b842-212e20e75c65",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "IeyRnWJ8uxyMExRM",
+  "tags": []
+}
